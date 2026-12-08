@@ -1,0 +1,14 @@
+DATA:
+  root_dir: 'data'
+  dataset: 'VOC0712'
+
+
+TRAINING:
+  n_epochs: 200
+  batch_size: 16
+  lr: 3e-4
+
+
+LOGGING:
+  logging_dir: "artifacts/logs"
+  media_dir: "artifacts/media"
