@@ -1,10 +1,13 @@
+import logging
+import os
+import time
+from pathlib import Path
+
+import torch
 import yaml
 from easydict import EasyDict as edict
-import time
-import os
-import logging
 from torch.utils.tensorboard import SummaryWriter
-from pathlib import Path
+from torchvision.transforms import ToPILImage
 
 
 def load_config(config_path):
@@ -44,7 +47,7 @@ def setup_logging(config):
 
 
 def get_filenames(path):
-    with open(path, 'r') as f:
+    with open(path, "r") as f:
         image_names = f.read().split()
 
     return image_names
@@ -52,14 +55,23 @@ def get_filenames(path):
 
 def get_filepaths(filenames, folder_path, root):
     filepaths = []
-    ext = '.jpg'
+    ext = ".jpg"
 
     for filename in filenames:
         filepath = Path.joinpath(root, folder_path, filename).with_suffix(ext)
-        
+
         if not filepath.exists():
             raise ValueError(f"Image path {filepath} does not exist")
 
         filepaths.append(filepath)
 
     return filepaths
+
+
+def visualize_img(imgs):
+    s = torch.Tensor([0.229, 0.224, 0.225]).unsqueeze(-1).unsqueeze(-1)
+    m = torch.Tensor([0.485, 0.456, 0.406]).unsqueeze(-1).unsqueeze(-1)
+
+    for img in imgs:
+        img.mul_(s).add_(m)
+        ToPILImage()(img).show()
