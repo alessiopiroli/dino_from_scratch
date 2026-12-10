@@ -2,10 +2,88 @@ DATA:
   root_dir: 'data'
   dataset: 'VOC0712'
 
+AUGMENTATIONS:
+
+  BASE:
+    img_size: 224
+
+  TEACHER_1:
+    CROP:
+      img_size: 224
+      scale_min: 0.4
+      scale_max: 1.0
+
+    HORIZONTAL_FLIP:
+      probability: 0.5
+
+    COLOR_JITTER:
+      brightness: 0.4
+      contrast: 0.4
+      saturation: 0.2
+      hue: 0.1
+      probability: 0.8
+
+    GRAYSCALE:
+      probability: 0.2
+
+    BLUR:
+      kernel_size: 13
+      probability: 1.0
+
+  TEACHER_2:
+    CROP:
+      img_size: 224
+      scale_min: 0.4
+      scale_max: 1.0
+
+    HORIZONTAL_FLIP:
+      probability: 0.5
+
+    COLOR_JITTER:
+      brightness: 0.4
+      contrast: 0.4
+      saturation: 0.2
+      hue: 0.1
+      probability: 0.8
+
+    GRAYSCALE:
+      probability: 0.2
+
+    BLUR:
+      kernel_size: 13
+      probability: 0.1
+
+    SOLARIZATION:
+      threshold: 128
+      probability: 0.2
+
+  STUDENT:
+    CROP:
+      img_size: 96
+      scale_min: 0.05
+      scale_max: 0.4
+    
+    HORIZONTAL_FLIP:
+      probability: 0.5
+
+    COLOR_JITTER:
+      brightness: 0.4
+      contrast: 0.4
+      saturation: 0.2
+      hue: 0.1
+      probability: 0.8
+
+    GRAYSCALE:
+      probability: 0.2
+
+    BLUR:
+      kernel_size: 13
+      probability: 0.5
+
 
 TRAINING:
   n_epochs: 200
-  batch_size: 16
+  batch_size: 1
   lr: 3e-4
 
 
