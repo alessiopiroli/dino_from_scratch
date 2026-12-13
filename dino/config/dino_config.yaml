@@ -2,14 +2,23 @@ DATA:
   root_dir: 'data'
   dataset: 'VOC0712'
 
+VIT:
+  img_size: 128
+  patch_size: 16
+  embed_dim: 256
+  n_heads: 4
+  n_blocks: 6
+  head_dim: 512
+  n_logits: 4096
+
 AUGMENTATIONS:
 
   BASE:
-    img_size: 224
+    img_size: 1024
 
   TEACHER_1:
     CROP:
-      img_size: 224
+      img_size: 128
       scale_min: 0.4
       scale_max: 1.0
 
@@ -32,7 +41,7 @@ AUGMENTATIONS:
 
   TEACHER_2:
     CROP:
-      img_size: 224
+      img_size: 128
       scale_min: 0.4
       scale_max: 1.0
 
@@ -59,7 +68,7 @@ AUGMENTATIONS:
 
   STUDENT:
     CROP:
-      img_size: 96
+      img_size: 64
       scale_min: 0.05
       scale_max: 0.4
     
@@ -83,10 +92,19 @@ AUGMENTATIONS:
 
 TRAINING:
   n_epochs: 200
-  batch_size: 1
-  lr: 3e-4
+  batch_size: 256
+  lr: 1e-4
+  warmup_start: 3e-5
+  warmup_steps: 100
+  min_lr: 1e-6
+  teacher_momentum: 0.996
 
+LOSS:
+  teacher_temp: 0.04
+  student_temp: 0.1
+  momentum: 0.9
 
 LOGGING:
   logging_dir: "artifacts/logs"
   media_dir: "artifacts/media"
+  trained_model: "artifacts/model/dino.pth"
