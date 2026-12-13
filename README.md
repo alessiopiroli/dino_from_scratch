@@ -28,6 +28,4 @@ python visualize.py dino/config/dino_config.yaml
 ### Qualitative results
 > Last-layer `[CLS]` attention map visualizations of Pascal VOC test images.
 
-<p align="center">
-  <img src="artifacts/dino_attention_collage.webp" alt="Pascal VOC images on the top row and their DINO attention maps on the bottom row.">
-</p>
+<img width="960" height="422" alt="dino" src="https://github.com/user-attachments/assets/704dd94c-7dab-42c1-a2c5-c82f4aed8e7f" />
