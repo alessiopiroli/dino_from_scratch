@@ -43,16 +43,16 @@ class VOCDataset(Dataset):
     def __len__(self):
         return len(self.filepaths)
 
-    def __getitem__(self, idx):
+    def __getitem__(self, idx, visualize=False):
         image_path = self.filepaths[idx]
         image = Image.open(image_path).convert("RGB")
 
-        original = base_transform(image)
         t1 = teacher_transform_1(image)
         t2 = teacher_transform_2(image)
         s1 = student_transform(image)
         s2 = student_transform(image)
-        s3 = student_transform(image)
-        s4 = student_transform(image)
 
-        return original, t1, t2, s1, s2, s3, s4
+        if visualize:
+            return base_transform(image)
+
+        return t1, t2, s1, s2
