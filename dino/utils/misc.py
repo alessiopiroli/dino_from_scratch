@@ -75,3 +75,60 @@ def visualize_img(imgs):
     for img in imgs:
         img.mul_(s).add_(m)
         ToPILImage()(img).show()
+
+
+def get_device(logger):
+    if torch.cuda.is_available():
+        device = torch.device("cuda")
+    elif torch.backends.mps.is_available():
+        device = torch.device("mps")
+    else:
+        device = torch.device("cpu")
+
+    logger.info(f"Device: {device}")
+
+    return device
+
+
+def log_epoch(logger, writer, epoch, n_epochs, train_loss, val_loss, experiment_dir, model):
+    logger.info(f"Epoch {epoch+1}/{n_epochs}, Train Loss: {train_loss:.4f}, Val Loss: {val_loss:.4f}")
+
+    writer.add_scalars("loss", {"train": train_loss, "validation": val_loss}, epoch + 1)
+
+    save_path = os.path.join(experiment_dir, f"model_epoch_{epoch+1}.pth")
+    torch.save(model.state_dict(), save_path)
+
+
+def save_img_attn(image, attn, patch_size, output_dir, index):
+    from matplotlib.image import imsave
+    from numpy.ma import masked_invalid
+    from PIL import Image
+
+    image = image.detach().float().cpu()
+    height, width = image.shape[-2:]
+    grid_h = height // patch_size
+    grid_w = width // patch_size
+    patch_grid = attn.detach().float().cpu().reshape(grid_h, grid_w)
+    heatmap = torch.nn.functional.interpolate(patch_grid[None, None], scale_factor=patch_size, mode="nearest")[0, 0]
+
+    heatmap = torch.nn.functional.pad(
+        heatmap, (0, width - heatmap.shape[1], 0, height - heatmap.shape[0]), value=float("nan")
+    )
+
+    mean = image.new_tensor([0.485, 0.456, 0.406]).view(3, 1, 1)
+    std = image.new_tensor([0.229, 0.224, 0.225]).view(3, 1, 1)
+    rgb_image = (image * std + mean).clamp(0, 1)
+
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    suffix = f"{index:05d}.png"
+    image_png = ToPILImage()(rgb_image)
+    image_png.save(output_dir / f"image_{suffix}")
+    attn_path = output_dir / f"attn_{suffix}"
+    imsave(attn_path, masked_invalid(heatmap.numpy()), cmap="viridis")
+
+    side_by_side = Image.new("RGBA", (2 * width, height))
+    side_by_side.paste(image_png, (0, 0))
+    with Image.open(attn_path) as attn_png:
+        side_by_side.paste(attn_png, (width, 0))
+    side_by_side.save(output_dir / f"side_by_side_{suffix}")
